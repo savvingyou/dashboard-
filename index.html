@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProDash | Ultimate Productivity Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #46b3e5;
+            --primary-hover: #38a8ca;
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #111827;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --nav-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme {
+            --bg-body: #0f172a;
+            --bg-sidebar: #020617;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --nav-bg: #1e293b;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh; 
+        }
+
+        /* Sidebar */
+        .sidebar { 
+            width: 260px; 
+            background-color: var(--bg-sidebar); 
+            color: #fff; 
+            position: fixed; 
+            height: 100%; 
+            z-index: 100; 
+            display: flex; 
+            flex-direction: column;
+        }
+        .logo { padding: 2rem; font-size: 1.5rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo span { color: var(--primary); }
+        
+        .sidebar-nav { list-style: none; padding: 1.5rem; flex-grow: 1; }
+        .sidebar-nav li { margin-bottom: 1.5rem; }
+        .sidebar-nav a, .sidebar-nav button {
+            color: #9ca3af;
+            text-decoration: none;
+            font-weight: 500;
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .sidebar-nav a:hover, .sidebar-nav button:hover, .sidebar-nav a.active { 
+            color: #fff; 
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Sidebar Mascot */
+        .sidebar-footer {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .mascot-img {
+            width: 60px;
+            height: 60px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Main Content */
+        .main-content { margin-left: 260px; flex: 1; }
+        .top-nav { 
+            height: 70px; 
+            background-color: var(--nav-bg); 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-end; 
+            padding: 0 2rem; 
+            position: sticky; 
+            top: 0; 
+            z-index: 50;
+        }
+
+        .container { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+        /* View Toggling */
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { 
+            background-color: var(--bg-card); 
+            border: 1px solid var(--border); 
+            border-radius: 1.25rem; 
+            padding: 1.5rem; 
+            box-shadow: var(--shadow); 
+            margin-bottom: 1.5rem; 
+        }
+
+        .main-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 1.5rem; }
+
+        /* News Ticker */
+        .ticker-wrap { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            white-space: nowrap; 
+            padding: 10px; 
+            margin-bottom: 1.5rem; 
+        }
+        .ticker { display: inline-block; animation: ticker 40s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Profile & Stats */
+        .profile-section { display: flex; align-items: center; gap: 1.5rem; }
+        .profile-img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary); padding: 3px; }
+        .stats-bar { display: flex; gap: 1.5rem; margin-top: 0.75rem; }
+        .stat-item b { color: var(--primary); font-size: 1.1rem; }
+        .stat-item span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+
+        /* Weather */
+        .forecast-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+        .forecast-day { text-align: center; background: var(--bg-body); padding: 10px 5px; border-radius: 10px; font-size: 0.8rem; }
+
+        /* Schedule Table */
+        .schedule-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .schedule-table th, .schedule-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+        .schedule-table th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+
+        /* Buttons & Links */
+        .links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .link-item { 
+            text-align: center; text-decoration: none; color: var(--text-main); font-size: 0.85rem; 
+            background: var(--bg-body); padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border);
+        }
+        .link-item:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .theme-toggle { background: var(--bg-body); border: 1px solid var(--border); padding: 10px 15px; border-radius: 10px; cursor: pointer; color: var(--text-main); }
+
+        @media (max-width: 1024px) { 
+            .main-grid { grid-template-columns: 1fr; } 
+            .sidebar { width: 70px; } 
+            .sidebar span, .logo, .sidebar-footer { display: none; } 
+            .main-content { margin-left: 70px; } 
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">Pro<span>Board</span></div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#" onclick="switchView('home')" id="nav-home" class="active">🏠 <span>Home</span></a></li>
+                <li><a href="#" onclick="switchView('schedule')" id="nav-schedule">📅 <span>Schedule</span></a></li>
+                <li><button onclick="toggleTheme()"><span id="settings-icon">⚙️</span> <span>Toggle Theme</span></button></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <img src="https://cdn-icons-png.flaticon.com/512/166/166538.png" class="mascot-img" alt="Smiley">
+            <p style="font-size: 0.7rem; color: #9ca3af; margin-top: 10px;">Keep it up!</p>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-nav">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </header>
+
+        <main class="container">
+            
+            <div id="view-home" class="view-section active">
+                <div class="ticker-wrap">
+                    <div class="ticker">
+                        <span style="margin-right: 50px;">🌍 <b>News:</b> Global markets show resilience...</span>
+                        <span style="margin-right: 50px;">🚀 <b>Space:</b> Artemis 2 orbit mission successful!!!</span>
+                        <span style="margin-right: 50px;">💡 <b>Life:</b> 15 mins of sun improves focus...</span>
+                    </div>
+                </div>
+
+                <div class="main-grid">
+                    <div>
+                        <section class="card profile-section">
+                            <img src="https://ui-avatars.com/api/?name=Savani+Pho&background=4f46e5&color=fff" class="profile-img" alt="Avatar">
+                            <div class="bio-info">
+                                <h2>Savani Pho-</h2>
+                                <p style="color: var(--text-muted);">Student & Aspiring Engineer.</p>
+                                <div class="stats-bar">
+                                    <div class="stat-item"><b>8</b><span>Tasks</span></div>
+                                    <div class="stat-item"><b>4.9</b><span>Focus</span></div>
+                                    <div class="stat-item"><b>88%</b><span>Efficiency</span></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <h3>Weather Outlook</h3>
+                            <div style="display: flex; justify-content: space-between;">
+                                <div><span style="font-size: 3rem;">☀️</span><span style="font-size: 2.5rem; font-weight: 800; margin-left: 10px;">53°</span></div>
+                                <div style="text-align: right;"><p style="font-weight: 600;">Sunny</p><p style="color: var(--text-muted);">Portland, OR</p></div>
+                            </div>
+                            <div class="forecast-grid">
+                                <div class="forecast-day">Thu<br>☀️<br>73°</div>
+                                <div class="forecast-day">Fri<br>🌧️<br>70°</div>
+                                <div class="forecast-day">Sat<br>🌦️<br>63°</div>
+                                <div class="forecast-day">Sun<br>☁️<br>60°</div>
+                                <div class="forecast-day">Mon<br>🌦️<br>55°</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div>
+                        <section class="card" style="text-align: center;">
+                            <h3>Current Time</h3>
+                            <div id="digital-clock" style="font-family: 'JetBrains Mono'; font-size: 2rem; color: var(--primary);">00:00:00</div>
+                            <p id="clock-date" style="color: var(--text-muted); font-size: 0.8rem;">Loading Date...</p>
+                        </section>
+
+                        <section class="card">
+                            <h3>Quick Links</h3>
+                            <div class="links-grid">
+                                <a href="https://google.com" target="_blank" class="link-item">Google</a>
+                                <a href="https://github.com" target="_blank" class="link-item">GitHub</a>
+                                <a href="https://youtube.com" target="_blank" class="link-item">YouTube</a>
+                                <a href="https://wikipedia.org" target="_blank" class="link-item">Wiki</a>
+                            </div>
+                        </section>
+
+                        <section class="card" style="text-align: center;">
+                            <h3>Focus Timer</h3>
+                            <div id="timer-display" style="font-family: 'JetBrains Mono'; font-size: 2.5rem; margin: 10px 0;">25:00</div>
+                            <button class="btn-primary" onclick="toggleTimer()" id="timer-btn">Start</button>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-schedule" class="view-section">
+                <section class="card">
+                    <h2>📅 Weekly Schedule</h2>
+                    <table class="schedule-table">
+                        <thead>
+                            <tr><th>Time</th><th>Activity</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>09:00 AM</td><td>Morning Standup</td><td>✅ Done</td></tr>
+                            <tr><td>11:30 AM</td><td>Engineering Lab</td><td>🔵 Active</td></tr>
+                            <tr><td>02:00 PM</td><td>Study Session</td><td>⏳ Pending</td></tr>
+                            <tr><td>04:30 PM</td><td>Gym / Break</td><td>⏳ Pending</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- View Toggling Logic ---
+        function switchView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+            // Deactivate all nav links
+            document.querySelectorAll('.sidebar-nav a').forEach(link => link.classList.remove('active'));
+            
+            // Show selected view
+            document.getElementById('view-' + viewName).classList.add('active');
+            // Set active nav link
+            document.getElementById('nav-' + viewName).classList.add('active');
+        }
+
+        // --- Theme ---
+        function toggleTheme() {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        // --- Clock ---
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('digital-clock').innerText = now.toLocaleTimeString();
+            document.getElementById('clock-date').innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- Timer ---
+        let timeLeft = 1500;
+        let timerId = null;
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+                btn.innerText = 'Start';
+            } else {
+                timerId = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        let mins = Math.floor(timeLeft / 60);
+                        let secs = timeLeft % 60;
+                        document.getElementById('timer-display').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                    }
+                }, 1000);
+                btn.innerText = 'Pause';
+            }
+        }
+    </script>
+</body>
+</html>
